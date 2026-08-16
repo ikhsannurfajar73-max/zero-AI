@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero AI</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f0f2f5;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .container {
+    width: 100%;
+    max-width: 480px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    height: 80vh;
+    overflow: hidden;
+  }
+  .header {
+    background: #10a37f;
+    color: #fff;
+    padding: 14px 18px;
+    font-weight: 600;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  /* === TAMBAHAN: tombol riwayat & suara AI di header === */
+  .header-actions { display: flex; gap: 8px; }
+  .header-actions button {
+    background: rgba(255,255,255,0.18);
+    border: none;
+    color: #fff;
+    font-size: 13px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .header-actions button.active { background: rgba(255,255,255,0.4); }
+  /* === END TAMBAHAN === */
+
+  .api-key-bar {
+    padding: 10px 14px;
+    border-bottom: 1px solid #e5e5e5;
+    display: flex;
+    gap: 6px;
+  }
+  .api-key-bar input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .api-key-bar button {
+    padding: 8px 12px;
+    border: none;
+    background: #10a37f;
+    color: #fff;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .status {
+    font-size: 11px;
+    color: #888;
+    padding: 0 14px 8px;
+  }
+  .chat-box {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: #10a37f;
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.bot {
+    align-self: flex-start;
+    background: #f0f0f0;
+    color: #222;
+    border-bottom-left-radius: 4px;
+  }
+  .msg.error {
+    align-self: center;
+    background: #ffe5e5;
+    color: #b00020;
+    font-size: 12px;
+  }
+  /* === TAMBAHAN: bubble gambar & voice note === */
+  .msg img.chat-image {
+    max-width: 100%;
+    border-radius: 10px;
+    display: block;
+    margin-top: 4px;
+  }
+  .msg audio.chat-audio {
+    max-width: 220px;
+    margin-top: 4px;
+  }
+  .voice-tag {
+    font-size: 11px;
+    opacity: 0.8;
+    display: block;
+    margin-bottom: 2px;
+  }
+  /* === END TAMBAHAN === */
+
+  .input-bar {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid #e5e5e5;
+    align-items: center;
+  }
+  .input-bar input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    font-size: 14px;
+  }
+  .input-bar button {
+    padding: 10px 18px;
+    border: none;
+    background: #10a37f;
+    color: #fff;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .input-bar button:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+  }
+  .typing {
+    align-self: flex-start;
+    font-size: 13px;
+    color: #999;
+    font-style: italic;
+    padding-left: 4px;
+  }
+  /* === TAMBAHAN: tombol media (kamera, galeri, mic) === */
+  .media-bar {
+    display: flex;
+    gap: 6px;
+    padding: 0 12px 8px;
+  }
+  .media-bar button {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid #ddd;
+    background: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .media-bar button.recording {
+    background: #ff3b30;
+    color: #fff;
+    border-color: #ff3b30;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,59,48,0.5); }
+    70% { box-shadow: 0 0 0 8px rgba(255,59,48,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,59,48,0); }
+  }
+  .image-preview-bar {
+    padding: 0 12px 8px;
+    display: none;
+  }
+  .image-preview-bar.show { display: block; }
+  .image-preview-bar .preview-wrap {
+    position: relative;
+    display: inline-block;
+  }
+  .image-preview-bar img {
+    max-height: 70px;
+    border-radius: 8px;
+    display: block;
+  }
+  .image-preview-bar .remove-preview {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #b00020;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  /* === END TAMBAHAN === */
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <span>💬 Zero AI</span>
+    <!-- === TAMBAHAN: tombol riwayat & toggle suara AI === -->
+    <div class="header-actions">
+      <button id="voiceToggleBtn" onclick="toggleVoiceOutput()" title="Suara AI">🔊</button>
+      <button onclick="clearHistory()" title="Hapus riwayat">🗑️</button>
+    </div>
+    <!-- === END TAMBAHAN === -->
+  </div>
+
+  <div class="api-key-bar">
+    <input type="password" id="apiKey" placeholder="Masukkan API Key Groq (gsk_...)">
+    <button onclick="saveKey()">Simpan</button>
+  </div>
+  <div class="status" id="statusText">API key belum disimpan.</div>
+
+  <div class="chat-box" id="chatBox"></div>
+
+  <!-- === TAMBAHAN: preview gambar yang dipilih sebelum dikirim === -->
+  <div class="image-preview-bar" id="imagePreviewBar">
+    <div class="preview-wrap">
+      <img id="imagePreviewImg" src="" alt="preview">
+      <button class="remove-preview" onclick="clearPendingImage()">✕</button>
+    </div>
+  </div>
+  <!-- === END TAMBAHAN === -->
+
+  <!-- === TAMBAHAN: baris tombol media (kamera, galeri, voice note) === -->
+  <div class="media-bar">
+    <button id="cameraBtn" title="Ambil foto">📷</button>
+    <button id="galleryBtn" title="Pilih dari galeri">🖼️</button>
+    <button id="micBtn" title="Rekam voice note">🎤</button>
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
+    <input type="file" id="galleryInput" accept="image/*" style="display:none">
+  </div>
+  <!-- === END TAMBAHAN === -->
+
+  <div class="input-bar">
+    <input type="text" id="userInput" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter') sendMessage()">
+    <button id="sendBtn" onclick="sendMessage()">Kirim</button>
+  </div>
+</div>
+
+<script>
+  let apiKey = "";
+  let conversation = [
+    { role: "system", content: "Kamu adalah Zero AI, asisten yang ramah, membantu, dan menguasai dua bahasa (Bahasa Indonesia dan English) secara lancar. Selalu jawab menggunakan bahasa yang sama dengan bahasa yang dipakai pengguna di pesan terakhirnya. Jika pengguna menulis dalam Bahasa Indonesia, jawab dalam Bahasa Indonesia. Jika pengguna menulis dalam English, jawab dalam English. Jika pengguna mencampur dua bahasa, ikuti bahasa yang dominan. Jawablah selengkap dan sejelas mungkin." }
+  ];
+  // === TAMBAHAN: model default tetap sama, hanya dialihkan ke model vision saat ada gambar ===
+  let currentModel = "llama-3.3-70b-versatile";
+  const VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+  // === END TAMBAHAN ===
+
+  function saveKey() {
+    const input = document.getElementById("apiKey").value.trim();
+    if (!input.startsWith("gsk_")) {
+      document.getElementById("statusText").textContent = "⚠️ Format API key sepertinya tidak valid.";
+      return;
+    }
+    apiKey = input;
+    document.getElementById("statusText").textContent = "✅ API key tersimpan (hanya di sesi ini, tidak dikirim ke server manapun selain OpenAI).";
+  }
+
+  function appendMessage(text, cls) {
+    const chatBox = document.getElementById("chatBox");
+    const div = document.createElement("div");
+    div.className = "msg " + cls;
+    div.textContent = text;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return div;
+  }
+
+  async function sendMessage() {
+    const inputEl = document.getElementById("userInput");
+    const text = inputEl.value.trim();
+    if (!text && !pendingImage) return;
+
+    if (!apiKey) {
+      appendMessage("Masukkan dan simpan API key terlebih dahulu.", "error");
+      return;
+    }
+
+    // === TAMBAHAN: jika ada gambar tertunda, kirim sebagai pesan bergambar ===
+    if (pendingImage) {
+      await sendImageMessage(text);
+      return;
+    }
+    // === END TAMBAHAN ===
+
+    appendMessage(text, "user");
+    conversation.push({ role: "user", content: text });
+    saveHistory(); // TAMBAHAN
+    inputEl.value = "";
+
+    const sendBtn = document.getElementById("sendBtn");
+    sendBtn.disabled = true;
+
+    const chatBox = document.getElementById("chatBox");
+    const typingDiv = document.createElement("div");
+    typingDiv.className = "typing";
+    typingDiv.textContent = "Bot sedang mengetik...";
+    chatBox.appendChild(typingDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    try {
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + apiKey
+        },
+        body: JSON.stringify({
+          model: currentModel,
+          messages: conversation,
+          max_tokens: 1000,
+          temperature: 0.7
+        })
+      });
+
+      const data = await response.json();
+      typingDiv.remove();
+
+      if (data.error) {
+        appendMessage("Error: " + data.error.message, "error");
+        return;
+      }
+
+      const reply = data.choices[0].message.content;
+      conversation.push({ role: "assistant", content: reply });
+      appendMessage(reply, "bot");
+      saveHistory(); // TAMBAHAN
+      speakText(reply); // TAMBAHAN: suara AI
+
+    } catch (err) {
+      typingDiv.remove();
+      appendMessage("Gagal menghubungi API: " + err.message, "error");
+    } finally {
+      sendBtn.disabled = false;
+    }
+  }
+
+  // ======================================================================
+  // === TAMBAHAN 1: RIWAYAT CHAT (localStorage) ===
+  // ======================================================================
+  const HISTORY_KEY = "zero_ai_history_v1";
+
+  function saveHistory() {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(conversation));
+    } catch (e) {
+      // Kemungkinan besar kuota localStorage penuh (gambar base64 memakan banyak ruang).
+      // Coba lagi dengan versi ringan: konten gambar diganti placeholder teks
+      // supaya riwayat percakapan (teks) tetap tersimpan, bukan hilang total.
+      try {
+        const lightweight = conversation.map(m => {
+          if (Array.isArray(m.content)) {
+            return {
+              role: m.role,
+              content: m.content
+                .map(part => part.type === "text" ? part.text : "[gambar]")
+                .join(" ")
+            };
+          }
+          return m;
+        });
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(lightweight));
+      } catch (e2) {
+        console.warn("Gagal menyimpan riwayat (kuota penuh):", e2);
+      }
+    }
+  }
+
+  function loadHistory() {
+    let raw = null;
+    try {
+      raw = localStorage.getItem(HISTORY_KEY);
+    } catch (e) {
+      console.warn("localStorage tidak bisa diakses:", e);
+      return;
+    }
+    if (!raw) return;
+
+    let saved = null;
+    try {
+      saved = JSON.parse(raw);
+    } catch (e) {
+      // Data korup/rusak — bersihkan supaya tidak terus-menerus error tiap dibuka
+      console.warn("Riwayat rusak, dihapus:", e);
+      localStorage.removeItem(HISTORY_KEY);
+      return;
+    }
+
+    if (!Array.isArray(saved) || saved.length === 0) return;
+
+    try {
+      conversation = saved;
+      const chatBox = document.getElementById("chatBox");
+      chatBox.innerHTML = "";
+      conversation.forEach(m => {
+        if (m.role === "system") return;
+        const cls = m.role === "user" ? "user" : "bot";
+        if (Array.isArray(m.content)) {
+          // pesan bergambar
+          const div = document.createElement("div");
+          div.className = "msg " + cls;
+          m.content.forEach(part => {
+            if (part.type === "text" && part.text) {
+              const p = document.createElement("div");
+              p.textContent = part.text;
+              div.appendChild(p);
+            } else if (part.type === "image_url") {
+              const img = document.createElement("img");
+              img.className = "chat-image";
+              img.src = part.image_url.url;
+              div.appendChild(img);
+            }
+          });
+          chatBox.appendChild(div);
+        } else {
+          appendMessage(m.content, cls);
+        }
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+      if (conversation.some(m => Array.isArray(m.content))) {
+        currentModel = VISION_MODEL;
+      }
+    } catch (e) {
+      console.warn("Gagal memuat riwayat:", e);
+    }
+  }
+
+  function clearHistory() {
+    if (!confirm("Hapus semua riwayat chat?")) return;
+    localStorage.removeItem(HISTORY_KEY);
+    conversation = [conversation[0]]; // sisakan system prompt
+    document.getElementById("chatBox").innerHTML = "";
+    currentModel = "llama-3.3-70b-versatile";
+  }
+
+  document.addEventListener("DOMContentLoaded", loadHistory);
+  // ======================================================================
+  // === END TAMBAHAN 1 ===
+  // ======================================================================
+
+
+  // ======================================================================
+  // === TAMBAHAN 2: KIRIM GAMBAR (KAMERA & GALERI) ===
+  // ======================================================================
+  let pendingImage = null; // { dataUrl, mimeType }
+
+  document.getElementById("cameraBtn").addEventListener("click", () => {
+    document.getElementById("cameraInput").click();
+  });
+  document.getElementById("galleryBtn").addEventListener("click", () => {
+    document.getElementById("galleryInput").click();
+  });
+
+  function handleImageFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      pendingImage = { dataUrl: reader.result, mimeType: file.type };
+      const previewBar = document.getElementById("imagePreviewBar");
+      document.getElementById("imagePreviewImg").src = reader.result;
+      previewBar.classList.add("show");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById("cameraInput").addEventListener("change", (e) => {
+    handleImageFile(e.target.files[0]);
+    e.target.value = "";
+  });
+  document.getElementById("galleryInput").addEventListener("change", (e) => {
+    handleImageFile(e.target.files[0]);
+    e.target.value = "";
+  });
+
+  function clearPendingImage() {
+    pendingImage = null;
+    document.getElementById("imagePreviewBar").classList.remove("show");
+    document.getElementById("imagePreviewImg").src = "";
+  }
+
+  async function sendImageMessage(caption) {
+    if (!apiKey) {
+      appendMessage("Masukkan dan simpan API key terlebih dahulu.", "error");
+      return;
+    }
+
+    const inputEl = document.getElementById("userInput");
+    const img = pendingImage;
+    currentModel = VISION_MODEL; // gambar butuh model vision
+
+    // tampilkan bubble user dengan gambar + teks
+    const chatBox = document.getElementById("chatBox");
+    const div = document.createElement("div");
+    div.className = "msg user";
+    if (caption) {
+      const p = document.createElement("div");
+      p.textContent = caption;
+      div.appendChild(p);
+    }
+    const imgEl = document.createElement("img");
+    imgEl.className = "chat-image";
+    imgEl.src = img.dataUrl;
+    div.appendChild(imgEl);
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    conversation.push({
+      role: "user",
+      content: [
+        { type: "text", text: caption || "Tolong jelaskan gambar ini." },
+        { type: "image_url", image_url: { url: img.dataUrl } }
+      ]
+    });
+    saveHistory();
+
+    clearPendingImage();
+    inputEl.value = "";
+
+    const sendBtn = document.getElementById("sendBtn");
+    sendBtn.disabled = true;
+
+    const typingDiv = document.createElement("div");
+    typingDiv.className = "typing";
+    typingDiv.textContent = "Bot sedang mengetik...";
+    chatBox.appendChild(typingDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    try {
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + apiKey
+        },
+        body: JSON.stringify({
+          model: currentModel,
+          messages: conversation,
+          max_tokens: 1000,
+          temperature: 0.7
+        })
+      });
+      const data = await response.json();
+      typingDiv.remove();
+
+      if (data.error) {
+        appendMessage("Error: " + data.error.message, "error");
+        return;
+      }
+
+      const reply = data.choices[0].message.content;
+      conversation.push({ role: "assistant", content: reply });
+      appendMessage(reply, "bot");
+      saveHistory();
+      speakText(reply);
+    } catch (err) {
+      typingDiv.remove();
+      appendMessage("Gagal menghubungi API: " + err.message, "error");
+    } finally {
+      sendBtn.disabled = false;
+    }
+  }
+  // ======================================================================
+  // === END TAMBAHAN 2 ===
+  // ======================================================================
+
+
+  // ======================================================================
+  // === TAMBAHAN 3: VOICE NOTE (rekam & transkripsi via Groq Whisper) ===
+  // ======================================================================
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecording = false;
+
+  document.getElementById("micBtn").addEventListener("click", async () => {
+    if (!apiKey) {
+      appendMessage("Masukkan dan simpan API key terlebih dahulu.", "error");
+      return;
+    }
+    if (!isRecording) {
+      await startRecording();
+    } else {
+      stopRecording();
+    }
+  });
+
+  async function startRecording() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+      mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+      mediaRecorder.onstop = handleRecordedAudio;
+      mediaRecorder.start();
+      isRecording = true;
+      document.getElementById("micBtn").classList.add("recording");
+    } catch (err) {
+      appendMessage("Tidak bisa mengakses mikrofon: " + err.message, "error");
+    }
+  }
+
+  function stopRecording() {
+    if (mediaRecorder && isRecording) {
+      mediaRecorder.stop();
+      mediaRecorder.stream.getTracks().forEach(t => t.stop());
+      isRecording = false;
+      document.getElementById("micBtn").classList.remove("recording");
+    }
+  }
+
+  async function handleRecordedAudio() {
+    const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+    const audioUrl = URL.createObjectURL(audioBlob);
+
+    // tampilkan bubble voice note user
+    const chatBox = document.getElementById("chatBox");
+    const div = document.createElement("div");
+    div.className = "msg user";
+    const tag = document.createElement("span");
+    tag.className = "voice-tag";
+    tag.textContent = "🎤 Voice note";
+    div.appendChild(tag);
+    const audioEl = document.createElement("audio");
+    audioEl.className = "chat-audio";
+    audioEl.controls = true;
+    audioEl.src = audioUrl;
+    div.appendChild(audioEl);
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    const typingDiv = document.createElement("div");
+    typingDiv.className = "typing";
+    typingDiv.textContent = "Mentranskripsi suara...";
+    chatBox.appendChild(typingDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    try {
+      const formData = new FormData();
+      formData.append("file", audioBlob, "voice.webm");
+      formData.append("model", "whisper-large-v3");
+
+      const transRes = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + apiKey },
+        body: formData
+      });
+      const transData = await transRes.json();
+      typingDiv.remove();
+
+      if (transData.error) {
+        appendMessage("Error transkripsi: " + transData.error.message, "error");
+        return;
+      }
+
+      const transcribedText = transData.text ? transData.text.trim() : "";
+      if (!transcribedText) {
+        appendMessage("Tidak bisa mengenali suara, coba lagi.", "error");
+        return;
+      }
+
+      // masukkan hasil transkripsi ke alur chat normal (fungsi sendMessage asli)
+      document.getElementById("userInput").value = transcribedText;
+      sendMessage();
+    } catch (err) {
+      typingDiv.remove();
+      appendMessage("Gagal mentranskripsi voice note: " + err.message, "error");
+    }
+  }
+  // ======================================================================
+  // === END TAMBAHAN 3 ===
+  // ======================================================================
+
+
+  // ======================================================================
+  // === TAMBAHAN 4: SUARA AI (Text-to-Speech) ===
+  // ======================================================================
+  let voiceOutputEnabled = true;
+  let cachedVoices = [];
+  let voicesReady = false;
+  let ttsKeepAliveTimer = null;
+
+  // Daftar suara browser sering kosong saat pertama kali dipanggil karena
+  // dimuat secara async — tunggu event 'voiceschanged' baru simpan ke cache.
+  function refreshVoices() {
+    const v = window.speechSynthesis.getVoices();
+    if (v && v.length > 0) {
+      cachedVoices = v;
+      voicesReady = true;
+    }
+  }
+
+  if ("speechSynthesis" in window) {
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged = refreshVoices;
+  }
+
+  function toggleVoiceOutput() {
+    voiceOutputEnabled = !voiceOutputEnabled;
+    const btn = document.getElementById("voiceToggleBtn");
+    btn.classList.toggle("active", voiceOutputEnabled);
+    btn.textContent = voiceOutputEnabled ? "🔊" : "🔇";
+    if (!voiceOutputEnabled) {
+      window.speechSynthesis.cancel();
+      clearInterval(ttsKeepAliveTimer);
+    }
+  }
+
+  function speakText(text) {
+    if (!voiceOutputEnabled || !("speechSynthesis" in window) || !text) return;
+
+    const doSpeak = () => {
+      try {
+        // Coba ambil ulang daftar suara tepat sebelum bicara — beberapa browser
+        // (terutama Safari) tidak selalu memicu event 'voiceschanged'.
+        if (cachedVoices.length === 0) refreshVoices();
+
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const idVoice = cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("id"));
+        if (idVoice) utter.voice = idVoice;
+        utter.lang = idVoice ? idVoice.lang : "id-ID";
+        utter.rate = 1;
+
+        // Bug Chrome: speechSynthesis berhenti otomatis setelah ~15 detik
+        // pada teks panjang kalau tidak "dijaga" tetap aktif.
+        clearInterval(ttsKeepAliveTimer);
+        ttsKeepAliveTimer = setInterval(() => {
+          if (!window.speechSynthesis.speaking) {
+            clearInterval(ttsKeepAliveTimer);
+            return;
+          }
+          window.speechSynthesis.pause();
+          window.speechSynthesis.resume();
+        }, 5000);
+
+        utter.onend = () => clearInterval(ttsKeepAliveTimer);
+        utter.onerror = () => clearInterval(ttsKeepAliveTimer);
+
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn("TTS gagal:", e);
+      }
+    };
+
+    // Memanggil speak() tepat setelah cancel() kadang membuat suara tidak
+    // keluar sama sekali di Chrome — beri jeda kecil sebelum bicara.
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+      window.speechSynthesis.cancel();
+      setTimeout(doSpeak, 120);
+    } else {
+      setTimeout(doSpeak, 50);
+    }
+  }
+
+  // set status awal tombol suara AI
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("voiceToggleBtn").classList.add("active");
+  });
+  // ======================================================================
+  // === END TAMBAHAN 4 ===
+  // ====================================================================== 
+</script>
+
+</body>
+</html>                                                                                           
