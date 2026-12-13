@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IFC - Ikhsan Fried Chicken</title>
+    <style>
+        /* CSS DI DALAM HTML */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .phone-container {
+            width: 100%;
+            max-width: 420px;
+            background-color: #f9f9f9;
+            margin: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+            position: relative;
+            min-height: 90vh;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(to bottom, #004e92, #000428);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 4px solid #00c6ff;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .header img.logo-ifc {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid #00c6ff;
+            object-fit: cover;
+        }
+        .header-text h1 {
+            color: #00c6ff;
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: 2px;
+            text-align: left;
+        }
+        .header-text p {
+            color: #fff;
+            font-size: 11px;
+            margin: 3px 0 0 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: left;
+        }
+
+        /* Navigasi Halaman (View) */
+        .view {
+            display: none;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .view.active {
+            display: flex;
+        }
+
+        /* Konten Menu */
+        .menu-section {
+            padding: 20px;
+            background-color: #fff;
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-bottom: 80px;
+        }
+        .menu-title {
+            color: #000428;
+            border-left: 5px solid #00c6ff;
+            padding-left: 10px;
+            margin: 20px 0 15px 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .menu-title:first-child { margin-top: 0; }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f1f8ff;
+            border-radius: 10px;
+            border: 1px solid #e1e1e1;
+        }
+        .menu-item .details h3 {
+            margin: 0 0 5px 0;
+            color: #000428;
+            font-size: 16px;
+        }
+        .menu-item .details p {
+            margin: 0;
+            color: #666;
+            font-size: 12px;
+        }
+        .menu-item .right-content { text-align: right; }
+        .menu-item .price {
+            font-weight: bold;
+            color: #0072ff;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .order-btn {
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .order-btn:active { transform: scale(0.95); }
+
+        /* Tombol Keranjang */
+        .cart-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #000428;
+            color: white;
+            padding: 15px 20px;
+            box-sizing: border-box;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border-top: 4px solid #00c6ff;
+        }
+        .cart-footer.show { display: flex; }
+
+        /* Halaman Pembayaran */
+        .payment-section {
+            padding: 20px;
+            flex-grow: 1;
+            background-color: #fff;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            color: #00c6ff;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0;
+        }
+        .summary-box {
+            background: #f1f8ff;
+            border: 1px solid #d1e8ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #333;
+        }
+        .summary-total {
+            border-top: 2px dashed #0072ff;
+            margin-top: 10px;
+            padding-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #000428;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        /* CSS Untuk Logo Pembayaran */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .payment-option {
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 80px;
+            background: #fff;
+        }
+        .payment-option.selected {
+            border-color: #0072ff;
+            background: #e1f0ff;
+            box-shadow: 0 0 10px rgba(0, 114, 255, 0.2);
+        }
+        .payment-option img {
+            max-width: 90%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .pay-btn {
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        /* Halaman Proses Bayar (QRIS / VA) */
+        .process-section {
+            padding: 20px;
+            text-align: center;
+            background: #fff;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .process-logo {
+            width: 80px;
+            margin-bottom: 10px;
+        }
+        .qr-box {
+            background: #fff;
+            padding: 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .qr-box img {
+            width: 200px;
+            height: 200px;
+        }
+        .va-box {
+            background: #f1f8ff;
+            border: 1px dashed #0072ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .va-number {
+            font-size: 22px;
+            font-weight: bold;
+            color: #000428;
+            letter-spacing: 1px;
+            margin: 10px 0;
+        }
+        .copy-btn {
+            background: #000428;
+            color: #fff;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .timer {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        /* Notifikasi Toast */
+        .toast {
+            visibility: hidden;
+            min-width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 10px;
+            padding: 12px;
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 1.5s;
+        }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 100px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 100px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+
+        /* === TAMBAHAN: PROMO BANNER EVENT KEAGAMAAN === */
+        .promo-banner-wrap {
+            margin: 0 0 20px 0;
+            padding: 0;
+        }
+        .promo-banner {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+            background: linear-gradient(120deg, #ff9966 0%, #ff5e62 100%);
+            color: #fff;
+            padding: 16px 18px;
+            cursor: pointer;
+        }
+        .promo-banner.ramadhan { background: linear-gradient(120deg, #1d976c 0%, #93f9b9 100%); }
+        .promo-banner.idulfitri { background: linear-gradient(120deg, #f7971e 0%, #ffd200 100%); color:#3a2a00; }
+        .promo-banner.iduladha { background: linear-gradient(120deg, #cb356b 0%, #bd3f6f 100%); }
+        .promo-banner.maulid { background: linear-gradient(120deg, #2193b0 0%, #6dd5ed 100%); }
+        .promo-banner.natal { background: linear-gradient(120deg, #ed213a 0%, #93291e 100%); }
+        .promo-banner .promo-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            color: #fff;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        .promo-banner.idulfitri .promo-badge { color: #5a3f00; background: rgba(255,255,255,0.45); }
+        .promo-banner .promo-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0 0 4px 0;
+            line-height: 1.2;
+        }
+        .promo-banner .promo-desc {
+            font-size: 12px;
+            margin: 0;
+            opacity: 0.95;
+        }
+        .promo-banner .promo-dots {
+            position: absolute;
+            bottom: 8px;
+            right: 12px;
+            display: flex;
+            gap: 5px;
+        }
+        .promo-banner .promo-dots span {
+            width: 7px; height: 7px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+        }
+        .promo-banner .promo-dots span.active { background: #fff; }
+
+        .promo-list-title {
+            color: #000428;
+            border-left: 5px solid #ff5e62;
+            padding-left: 10px;
+            margin: 20px 0 15px 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .promo-card {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border: 1px solid #ffe0d6;
+            background: linear-gradient(135deg, #fff7f3 0%, #fff 100%);
+        }
+        .promo-card .promo-icon {
+            font-size: 30px;
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            flex-shrink: 0;
+        }
+        .promo-card .promo-info { flex-grow: 1; }
+        .promo-card .promo-info h4 {
+            margin: 0 0 3px 0;
+            font-size: 15px;
+            color: #000428;
+        }
+        .promo-card .promo-info p {
+            margin: 0;
+            font-size: 11px;
+            color: #666;
+        }
+        .promo-card .promo-tag {
+            background: #ff5e62;
+            color: #fff;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        /* === TAMBAHAN: CHATBOT === */
+        .chatbot-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+            border: 3px solid #fff;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            transition: transform 0.2s;
+        }
+        .chatbot-toggle:active { transform: scale(0.9); }
+        .chatbot-toggle .chat-notif {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #e74c3c;
+            color: #fff;
+            font-size: 11px;
+            font-weight: bold;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #fff;
+        }
+        .chatbot-window {
+            position: fixed;
+            bottom: 92px;
+            right: 24px;
+            width: 320px;
+            max-width: calc(100vw - 32px);
+            height: 440px;
+            max-height: 70vh;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chatbot-window.show { display: flex; }
+        .chatbot-header {
+            background: linear-gradient(to bottom, #004e92, #000428);
+            color: #fff;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 3px solid #00c6ff;
+        }
+        .chatbot-avatar {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+        }
+        .chatbot-header-text h3 {
+            margin: 0; font-size: 15px; color: #00c6ff;
+        }
+        .chatbot-header-text p {
+            margin: 0; font-size: 11px; color: #fff; opacity: 0.85;
+        }
+        .chatbot-header .chat-close {
+            margin-left: auto;
+            background: none; border: none; color: #fff;
+            font-size: 20px; cursor: pointer; padding: 0 4px;
+        }
+        .chatbot-body {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 14px;
+            background: #f5f7fa;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .chat-msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        .chat-msg.bot {
+            background: #fff;
+            color: #333;
+            border: 1px solid #e6e6e6;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .chat-msg.user {
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-quick {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 0 14px 8px 14px;
+            background: #f5f7fa;
+        }
+        .chat-quick button {
+            background: #fff;
+            border: 1px solid #0072ff;
+            color: #0072ff;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 16px;
+            cursor: pointer;
+        }
+        .chat-quick button:active { background: #e1f0ff; }
+        .chatbot-input {
+            display: flex;
+            border-top: 1px solid #e6e6e6;
+            background: #fff;
+            padding: 8px;
+            gap: 6px;
+        }
+        .chatbot-input input {
+            flex-grow: 1;
+            border: 1px solid #e1e1e1;
+            border-radius: 20px;
+            padding: 9px 14px;
+            font-size: 13px;
+            outline: none;
+        }
+        .chatbot-input input:focus { border-color: #0072ff; }
+        .chatbot-input button {
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 38px; height: 38px;
+            font-size: 16px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        @media (max-width: 480px) {
+            .chatbot-window { right: 12px; bottom: 88px; }
+            .chatbot-toggle { right: 16px; bottom: 18px; }
+        }
+
+        /* === TAMBAHAN: PERCANTIK HALAMAN CHECKOUT & PROSES PEMBAYARAN === */
+        /* Hero gradient di atas halaman checkout */
+        .checkout-hero {
+            background: linear-gradient(135deg, #004e92 0%, #0072ff 60%, #00c6ff 100%);
+            color: #fff;
+            padding: 22px 20px 24px 20px;
+            border-radius: 0 0 24px 24px;
+            box-shadow: 0 6px 18px rgba(0,78,146,0.25);
+        }
+        .checkout-hero .hero-eyebrow {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.85;
+            margin: 0 0 6px 0;
+        }
+        .checkout-hero h2 {
+            margin: 0 0 6px 0;
+            font-size: 22px;
+            font-weight: 800;
+        }
+        .checkout-hero p {
+            margin: 0;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        /* Step indicator */
+        .step-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 20px 4px 20px;
+            background: #fff;
+        }
+        .step-bar .step {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+        }
+        .step-bar .step .step-num {
+            width: 26px; height: 26px;
+            border-radius: 50%;
+            background: #e1e8ff;
+            color: #0072ff;
+            font-weight: bold;
+            font-size: 13px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .step-bar .step.active .step-num {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: #fff;
+            box-shadow: 0 3px 8px rgba(0,114,255,0.35);
+        }
+        .step-bar .step .step-label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #000428;
+        }
+        .step-bar .step-line {
+            height: 3px;
+            flex: 1;
+            background: #e1e8ff;
+            border-radius: 2px;
+            margin: 0 4px;
+        }
+        .step-bar .step-line.done { background: linear-gradient(to right, #00c6ff, #0072ff); }
+
+        /* Konten checkout scrollable */
+        .checkout-content {
+            padding: 16px 20px 24px 20px;
+            background: #f5f8ff;
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-bottom: 90px;
+        }
+        .ck-section {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .ck-section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #000428;
+            margin: 0 0 12px 0;
+        }
+        .ck-section-title .ck-icon {
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+        /* Ringkasan pesanan (rebuild) */
+        .ck-order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #eef2f8;
+            font-size: 13px;
+        }
+        .ck-order-item:last-of-type { border-bottom: none; }
+        .ck-order-item .ck-oi-name { color: #333; font-weight: 500; }
+        .ck-order-item .ck-oi-price { color: #0072ff; font-weight: bold; }
+        .ck-order-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 2px solid #0072ff;
+        }
+        .ck-order-total span:first-child { font-size: 13px; color: #666; font-weight: 600; }
+        .ck-order-total span:last-child { font-size: 20px; font-weight: 800; color: #000428; }
+
+        /* Pemilih lokasi pickup */
+        .pickup-option {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 12px;
+            border: 2px solid #e6ebf5;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fff;
+        }
+        .pickup-option:hover { border-color: #b3d4ff; }
+        .pickup-option.selected {
+            border-color: #0072ff;
+            background: linear-gradient(135deg, #f0f7ff 0%, #fff 100%);
+            box-shadow: 0 4px 12px rgba(0,114,255,0.15);
+        }
+        .pickup-option .pickup-radio {
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            border: 2px solid #c8d4ea;
+            flex-shrink: 0;
+            margin-top: 2px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .pickup-option.selected .pickup-radio {
+            border-color: #0072ff;
+        }
+        .pickup-option.selected .pickup-radio::after {
+            content: "";
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+        }
+        .pickup-option .pickup-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .pickup-option .pickup-info { flex-grow: 1; min-width: 0; }
+        .pickup-option .pickup-info h4 {
+            margin: 0 0 3px 0;
+            font-size: 14px;
+            color: #000428;
+        }
+        .pickup-option .pickup-info p {
+            margin: 0;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+        }
+        .pickup-option .pickup-tag {
+            font-size: 10px;
+            font-weight: bold;
+            color: #00a050;
+            background: #e6f9ee;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        /* Metode pembayaran (rebuild) */
+        .ck-payment-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .ck-pay {
+            position: relative;
+            border: 2px solid #e6ebf5;
+            border-radius: 12px;
+            padding: 12px 8px 10px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fff;
+            min-height: 84px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .ck-pay:hover { border-color: #b3d4ff; }
+        .ck-pay.selected {
+            border-color: #0072ff;
+            background: #f0f7ff;
+            box-shadow: 0 4px 12px rgba(0,114,255,0.18);
+        }
+        .ck-pay .ck-pay-img {
+            height: 38px;
+            max-width: 90%;
+            object-fit: contain;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .ck-pay .ck-pay-img img { max-height: 38px; max-width: 100%; object-fit: contain; }
+        .ck-pay .ck-pay-name {
+            font-size: 11px;
+            font-weight: 700;
+            color: #000428;
+        }
+        .ck-pay.selected .ck-pay-name { color: #0072ff; }
+        .ck-pay .ck-pay-check {
+            position: absolute;
+            top: 6px; right: 6px;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: #fff;
+            font-size: 11px;
+            display: none;
+            align-items: center; justify-content: center;
+        }
+        .ck-pay.selected .ck-pay-check { display: flex; }
+
+        /* Tombol lanjut di checkout */
+        .ck-continue {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%;
+            padding: 14px 20px 18px 20px;
+            box-sizing: border-box;
+            background: linear-gradient(to top, #fff 70%, rgba(255,255,255,0.9));
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            box-shadow: 0 -4px 14px rgba(0,0,0,0.06);
+        }
+        .ck-continue .ck-cta {
+            flex: 1;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: #fff;
+            text-align: center;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,114,255,0.3);
+        }
+        .ck-continue .ck-cta:active { transform: scale(0.98); }
+
+        /* === Halaman proses pembayaran (rebuild) === */
+        .pay-hero {
+            background: linear-gradient(135deg, #004e92 0%, #0072ff 100%);
+            color: #fff;
+            padding: 18px 20px;
+            text-align: center;
+        }
+        .pay-hero .pay-hero-logo {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            object-fit: contain;
+            background: #fff;
+            padding: 4px;
+            border: 2px solid #00c6ff;
+            margin-bottom: 8px;
+        }
+        .pay-hero h3 { margin: 0; font-size: 17px; }
+        .pay-content {
+            padding: 16px 20px 90px 20px;
+            background: #f5f8ff;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+        .pay-timer-card {
+            background: linear-gradient(135deg, #fff8f6 0%, #fff 100%);
+            border: 1px solid #ffd9cf;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .pay-timer-card .pt-icon { font-size: 24px; }
+        .pay-timer-card .pt-text { font-size: 12px; color: #666; }
+        .pay-timer-card .pt-time {
+            margin-left: auto;
+            color: #e74c3c;
+            font-weight: 800;
+            font-size: 18px;
+            font-variant-numeric: tabular-nums;
+        }
+        .pay-amount-card {
+            background: linear-gradient(135deg, #000428 0%, #004e92 100%);
+            color: #fff;
+            border-radius: 14px;
+            padding: 18px 16px;
+            text-align: center;
+            margin-bottom: 14px;
+            box-shadow: 0 6px 16px rgba(0,4,40,0.25);
+        }
+        .pay-amount-card .pa-label { font-size: 12px; opacity: 0.85; letter-spacing: 1px; text-transform: uppercase; }
+        .pay-amount-card .pa-amount { font-size: 30px; font-weight: 800; margin: 4px 0; }
+        .pay-amount-card .pa-method {
+            display: inline-block;
+            background: rgba(0,198,255,0.2);
+            color: #00c6ff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        .pay-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .pay-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #000428;
+            margin: 0 0 12px 0;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .pay-qr {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .pay-qr .qr-frame {
+            background: #fff;
+            padding: 12px;
+            border: 2px solid #e1e8ff;
+            border-radius: 12px;
+        }
+        .pay-qr .qr-frame img { width: 180px; height: 180px; display: block; }
+        .pay-qr .qr-hint { font-size: 11px; color: #888; }
+        .pay-va {
+            background: #f0f7ff;
+            border: 1px dashed #0072ff;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+        }
+        .pay-va .va-label { font-size: 11px; color: #666; margin: 0; }
+        .pay-va .va-num {
+            font-size: 20px; font-weight: 800; color: #000428;
+            letter-spacing: 1px; margin: 8px 0;
+            font-variant-numeric: tabular-nums;
+            word-break: break-all;
+        }
+        .pay-va .va-copy {
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: #fff; border: none;
+            padding: 8px 18px; border-radius: 20px;
+            font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .pay-pickup-info {
+            display: flex; gap: 10px; align-items: flex-start;
+        }
+        .pay-pickup-info .ppi-icon { font-size: 22px; flex-shrink: 0; }
+        .pay-pickup-info .ppi-text h4 { margin: 0 0 2px 0; font-size: 13px; color: #000428; }
+        .pay-pickup-info .ppi-text p { margin: 0; font-size: 12px; color: #666; line-height: 1.4; }
+        .pay-steps {
+            list-style: none;
+            padding: 0; margin: 0;
+            counter-reset: ps;
+        }
+        .pay-steps li {
+            position: relative;
+            padding: 8px 0 8px 28px;
+            font-size: 12px;
+            color: #444;
+            line-height: 1.5;
+            counter-increment: ps;
+        }
+        .pay-steps li::before {
+            content: counter(ps);
+            position: absolute;
+            left: 0; top: 7px;
+            width: 18px; height: 18px;
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: #fff;
+            border-radius: 50%;
+            font-size: 10px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .pay-confirm {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%;
+            padding: 14px 20px 18px 20px;
+            box-sizing: border-box;
+            background: #fff;
+            box-shadow: 0 -4px 14px rgba(0,0,0,0.06);
+        }
+        .pay-confirm button {
+            width: 100%;
+            background: linear-gradient(to right, #1d976c, #00a050);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(29,151,108,0.3);
+        }
+        .pay-confirm button:active { transform: scale(0.98); }
+        @media (max-width: 480px) {
+            .checkout-content, .pay-content { padding-left: 16px; padding-right: 16px; }
+        }
+
+        /* === TAMBAHAN: CARD KONTAK / WHATSAPP === */
+        .contact-card {
+            background: linear-gradient(135deg, #f0fff4 0%, #fff 100%);
+            border: 1px solid #c6f7d8;
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .contact-card .cc-icon {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #25d366 0%, #128c4e 100%);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(37,211,102,0.3);
+        }
+        .contact-card .cc-info { flex-grow: 1; min-width: 0; }
+        .contact-card .cc-info h4 {
+            margin: 0 0 2px 0;
+            font-size: 14px;
+            color: #000428;
+        }
+        .contact-card .cc-info p {
+            margin: 0;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+            word-break: break-all;
+        }
+        .contact-card .cc-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .contact-card .cc-wa-btn {
+            background: linear-gradient(to right, #25d366, #128c4e);
+            color: #fff;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 8px rgba(37,211,102,0.3);
+            flex-shrink: 0;
+        }
+        .contact-card .cc-wa-btn:active { transform: scale(0.97); }
+        .contact-card .cc-phone-btn {
+            background: #fff;
+            color: #0072ff;
+            border: 1px solid #0072ff;
+            padding: 10px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .contact-card .cc-phone-btn:active { background: #e1f0ff; }
+        .ck-help-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #000428;
+            margin: 0 0 12px 0;
+        }
+        .ck-help-title .ck-icon {
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #25d366, #128c4e);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+        /* Link WA inline di chatbot */
+        .chat-msg.bot a.wa-link {
+            display: inline-block;
+            margin-top: 8px;
+            background: linear-gradient(to right, #25d366, #128c4e);
+            color: #fff;
+            padding: 7px 14px;
+            border-radius: 18px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        @media (max-width: 360px) {
+            .contact-card { flex-direction: column; align-items: stretch; text-align: center; }
+            .contact-card .cc-actions { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        
+        <!-- HALAMAN 1: MENU -->
+        <div id="menuView" class="view active">
+            <div class="header">
+                <img class="logo-ifc" src="https://z-cdn-media.chatglm.cn/files/664e07b0-8828-4f15-b1ea-af9f36587989.png?auth_key=1889798300-51a4e049aabd462e847099375a03e485-0-52b1a636d5c89fda9fa133d7d561a1f9" alt="Logo IFC">
+                <div class="header-text">
+                    <h1>IFC</h1>
+                    <p>Ikhsan Fried Chicken</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <!-- TAMBAHAN: PROMO BANNER EVENT KEAGAMAAN (Berotasi otomatis) -->
+                <div class="promo-banner-wrap">
+                    <div class="promo-banner ramadhan" id="promoBanner" onclick="rotatePromo()">
+                        <span class="promo-badge" id="promoBadge">PROMO RAMADHAN</span>
+                        <div class="promo-title" id="promoTitle">Buka Puasa Bareng IFC 🌙</div>
+                        <div class="promo-desc" id="promoDesc">Diskon 20% untuk semua paket berbuka puasa, jam 16:00 - 18:00 WIB</div>
+                        <div class="promo-dots" id="promoDots">
+                            <span class="active"></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAMBAHAN: DAFTAR PROMO EVENT KEAGAMAAN -->
+                <div class="promo-list-title">Promo Spesial Event Keagamaan</div>
+                <div class="promo-card">
+                    <div class="promo-icon">🌙</div>
+                    <div class="promo-info">
+                        <h4>Promo Ramadhan</h4>
+                        <p>Diskon 20% paket berbuka puasa (16:00-18:00 WIB). Berlaku setiap hari selama bulan suci Ramadhan.</p>
+                    </div>
+                    <div class="promo-tag">-20%</div>
+                </div>
+                <div class="promo-card">
+                    <div class="promo-icon">🕌</div>
+                    <div class="promo-info">
+                        <h4>Promo Idul Fitri (Lebaran)</h4>
+                        <p>Buy 1 Get 1 burger + gratis es teh manis untuk pesanan keluarga. Spesial 1-7 Syawal.</p>
+                    </div>
+                    <div class="promo-tag">B1G1</div>
+                </div>
+                <div class="promo-card">
+                    <div class="promo-icon">🐑</div>
+                    <div class="promo-info">
+                        <h4>Promo Idul Adha (Qurban)</h4>
+                        <p>Paket Keluarga spesial Rp 50.000 (dari Rp 65.000). Berlaku 9-13 Dzulhijjah.</p>
+                    </div>
+                    <div class="promo-tag">Hemat 15rb</div>
+                </div>
+                <div class="promo-card">
+                    <div class="promo-icon">✨</div>
+                    <div class="promo-info">
+                        <h4>Promo Maulid Nabi</h4>
+                        <p>Gratis 1 French Fries untuk setiap pembelian paket hemat. Berlaku 11-12 Rabiul Awal.</p>
+                    </div>
+                    <div class="promo-tag">Gratis</div>
+                </div>
+                <div class="promo-card">
+                    <div class="promo-icon">🎄</div>
+                    <div class="promo-info">
+                        <h4>Promo Natal</h4>
+                        <p>Diskon 15% semua menu + minuman. Berlaku 24-26 Desember, ajak keluarga berbuka bersama.</p>
+                    </div>
+                    <div class="promo-tag">-15%</div>
+                </div>
+
+                <div class="menu-title">Paket Hemat & Spesial</div>
+                <div class="menu-item">
+                    <div class="details">
+                        <h3>IFC Paket Hemat</h3>
+                        <p>1 Ayam + Nasi + Sambal</p>
+                    </div>
+                    <div class="right-content">
+                        <span class="price">Rp 20.000</span>
+                        <button class="order-btn" onclick="addToCart('IFC Paket Hemat', 20000)">+ Pesan</button>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="details">
+                        <h3>IFC Paket 1</h3>
+                        <p>2 Ayam + Nasi + Minum</p>
+                    </div>
+                    <div class="right-content">
+                        <span class="price">Rp 30.000</span>
+                        <button class="order-btn" onclick="addToCart('IFC Paket 1', 30000)">+ Pesan</button>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="details">
+                        <h3>IFC Paket 2</h3>
+                        <p>Ayam Krispi + Burger + French Fries</p>
+                    </div>
+                    <div class="right-content">
+                        <span class="price">Rp 35.000</span>
+                        <button class="order-btn" onclick="addToCart('IFC Paket 2', 35000)">+ Pesan</button>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="details">
+                        <h3>IFC Paket 3</h3>
+                        <p>Paket Keluarga (4 Ayam + 4 Nasi)</p>
+                    </div>
+                    <div class="right-content">
+                        <span class="price">Rp 65.000</span>
+                        <button class="order-btn" onclick="addToCart('IFC Paket 3', 65000)">+ Pesan</button>
+                    </div>
+                </div>
+
+                <div class="menu-title">A la Carte</div>
+                <div class="menu-item">
+                    <div class="details">
+                        <h3>IFC Burger</h3>
+                        <p>Burger daging ayam krispi spesial</p>
+                    </div>
+                    <div class="right-content">
+                        <span class="price">Rp 15.000</span>
+                        <button class="order-btn" onclick="addToCart('IFC Burger', 15000)">+ Pesan</button>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="details">
+                        <h3>IFC French Fries</h3>
+                        <p>Kentang goreng renyah</p>
+                    </div>
+                    <div class="right-content">
+                        <span class="price">Rp 12.000</span>
+                        <button class="order-btn" onclick="addToCart('IFC French Fries', 12000)">+ Pesan</button>
+                    </div>
+                </div>
+
+                <div class="menu-title">Minuman</div>
+                <div class="menu-item">
+                    <div class="details">
+                        <h3>Es Teh Manis</h3>
+                        <p>Segar dingin</p>
+                    </div>
+                    <div class="right-content">
+                        <span class="price">Rp 5.000</span>
+                        <button class="order-btn" onclick="addToCart('Es Teh Manis', 5000)">+ Pesan</button>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="details">
+                        <h3>Soft Drink (Coca-Cola)</h3>
+                        <p>Soda dingin kaleng</p>
+                    </div>
+                    <div class="right-content">
+                        <span class="price">Rp 8.000</span>
+                        <button class="order-btn" onclick="addToCart('Soft Drink', 8000)">+ Pesan</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="cartFooter" class="cart-footer" onclick="goToCheckout()">
+                <span id="cartItems">0 Item dipilih</span>
+                <span style="font-weight:bold; font-size:18px;" id="cartTotal">Rp 0</span>
+            </div>
+        </div>
+
+        <!-- HALAMAN 2: CHECKOUT (PILIH METODE) -->
+        <div id="checkoutView" class="view">
+            <div class="header">
+                <button class="back-btn" onclick="showView('menuView')">‹ Kembali</button>
+            </div>
+
+            <!-- TAMBAHAN: Hero gradient di atas checkout -->
+            <div class="checkout-hero">
+                <p class="hero-eyebrow">Checkout Pesanan</p>
+                <h2>Selesaikan Pemesanan 🍗</h2>
+                <p>Pilih lokasi pengambilan & metode pembayaran, lalu lanjut untuk membayar.</p>
+            </div>
+
+            <!-- TAMBAHAN: Step indicator -->
+            <div class="step-bar">
+                <div class="step active">
+                    <div class="step-num">1</div>
+                    <div class="step-label">Pesanan</div>
+                </div>
+                <div class="step-line done"></div>
+                <div class="step active">
+                    <div class="step-num">2</div>
+                    <div class="step-label">Bayar</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div class="step-label">Selesai</div>
+                </div>
+            </div>
+
+            <div class="checkout-content">
+                <!-- Ringkasan pesanan -->
+                <div class="ck-section">
+                    <div class="ck-section-title">
+                        <span class="ck-icon">🧾</span> Rincian Pesanan
+                    </div>
+                    <div id="orderSummary"></div>
+                </div>
+
+                <!-- TAMBAHAN: Pemilihan lokasi pickup / ruko -->
+                <div class="ck-section">
+                    <div class="ck-section-title">
+                        <span class="ck-icon">📍</span> Pilih Lokasi Pengambilan
+                    </div>
+                    <div class="pickup-option selected" onclick="selectPickup(this, 'Ruko 1 - Stasiun Bogor', 'Stasiun Bogor, Bogor, Jawa Barat')">
+                        <div class="pickup-radio"></div>
+                        <div class="pickup-icon">🏪</div>
+                        <div class="pickup-info">
+                            <h4>Ruko 1 - Stasiun Bogor <span class="pickup-tag">Pusat</span></h4>
+                            <p>Stasiun Bogor, Bogor, Jawa Barat. Mudah dijangkau, dekat dengan area stasiun & transportasi umum.</p>
+                        </div>
+                    </div>
+                    <div class="pickup-option" onclick="selectPickup(this, 'Ruko 2 - Jalan Merdeka No. 36', 'Jl. Merdeka No. 36, Bogor, Jawa Barat')">
+                        <div class="pickup-radio"></div>
+                        <div class="pickup-icon">🏬</div>
+                        <div class="pickup-info">
+                            <h4>Ruko 2 - Jalan Merdeka No. 36</h4>
+                            <p>Jl. Merdeka No. 36, Bogor, Jawa Barat. Lokasi strategis di pusat kota, parkir luas.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metode pembayaran (rebuild) -->
+                <div class="ck-section">
+                    <div class="ck-section-title">
+                        <span class="ck-icon">💳</span> Metode Pembayaran
+                    </div>
+                    <div class="ck-payment-grid">
+                        <!-- LOGO QRIS DARI FOTO YANG DIBERIKAN -->
+                        <div class="ck-pay selected" onclick="selectPaymentV2(this, 'QRIS', 'https://z-cdn-media.chatglm.cn/files/52d38289-6dab-459c-b61a-3488aac90f73.jpeg?auth_key=1889801165-e5221d074e2c4b6cab3083b0fbaf0c10-0-c90a203fd5dbf52e5dd06156a48bc674')">
+                            <span class="ck-pay-check">✓</span>
+                            <div class="ck-pay-img"><img src="https://z-cdn-media.chatglm.cn/files/52d38289-6dab-459c-b61a-3488aac90f73.jpeg?auth_key=1889801165-e5221d074e2c4b6cab3083b0fbaf0c10-0-c90a203fd5dbf52e5dd06156a48bc674" alt="QRIS"></div>
+                            <div class="ck-pay-name">QRIS</div>
+                        </div>
+                        
+                        <!-- LOGO DANA DARI FOTO YANG DIBERIKAN -->
+                        <div class="ck-pay" onclick="selectPaymentV2(this, 'DANA', 'https://z-cdn-media.chatglm.cn/files/6e0580c3-e750-4d56-adb5-397fceb99261.jpeg?auth_key=1889801165-6d7bd4d8e05840bea06736b6eb8cc22f-0-426c1febd66244770a0a383714e47260')">
+                            <span class="ck-pay-check">✓</span>
+                            <div class="ck-pay-img"><img src="https://z-cdn-media.chatglm.cn/files/6e0580c3-e750-4d56-adb5-397fceb99261.jpeg?auth_key=1889801165-6d7bd4d8e05840bea06736b6eb8cc22f-0-426c1febd66244770a0a383714e47260" alt="DANA"></div>
+                            <div class="ck-pay-name">DANA</div>
+                        </div>
+                        
+                        <!-- LOGO GOPAY DARI FOTO YANG DIBERIKAN -->
+                        <div class="ck-pay" onclick="selectPaymentV2(this, 'GoPay', 'https://z-cdn-media.chatglm.cn/files/72f366b7-f661-48b9-b22d-2ffec59c4b06.jpeg?auth_key=1889801165-97999d7301f14fc983adb183e7e74c91-0-15b417f869d514c9c78b86fed4162281')">
+                            <span class="ck-pay-check">✓</span>
+                            <div class="ck-pay-img"><img src="https://z-cdn-media.chatglm.cn/files/72f366b7-f661-48b9-b22d-2ffec59c4b06.jpeg?auth_key=1889801165-97999d7301f14fc983adb183e7e74c91-0-15b417f869d514c9c78b86fed4162281" alt="GoPay"></div>
+                            <div class="ck-pay-name">GoPay</div>
+                        </div>
+                        
+                        <!-- LOGO DEBIT/ATM -->
+                        <div class="ck-pay" onclick="selectPaymentV2(this, 'Debit/ATM', 'https://cdn-icons-png.flaticon.com/512/2694/2694619.png')">
+                            <span class="ck-pay-check">✓</span>
+                            <div class="ck-pay-img"><img src="https://cdn-icons-png.flaticon.com/512/2694/2694619.png" alt="Debit/ATM" style="width: 38px;"></div>
+                            <div class="ck-pay-name">Debit/ATM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAMBAHAN: Section Butuh Bantuan? Kontak WA -->
+                <div class="ck-section">
+                    <div class="ck-help-title">
+                        <span class="ck-icon">💬</span> Butuh Bantuan? Hubungi Kami
+                    </div>
+                    <div class="contact-card">
+                        <div class="cc-icon">🟢</div>
+                        <div class="cc-info">
+                            <h4>IFC Customer Service</h4>
+                            <p>WhatsApp / Telepon: 0812-3456-7890<br>Jam layanan: 10:00 - 23:00 WIB</p>
+                        </div>
+                        <div class="cc-actions">
+                            <a class="cc-wa-btn" href="https://wa.me/6281234567890?text=Halo%20IFC%2C%20saya%20mau%20bertanya%20soal%20pesanan%20saya" target="_blank" rel="noopener">💬 WA</a>
+                            <a class="cc-phone-btn" href="tel:+6285232307391">📞 Telepon</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAMBAHAN: Footer sticky untuk lanjut -->
+            <div class="ck-continue">
+                <button class="ck-cta" onclick="processPayment()">Lanjut ke Pembayaran ›</button>
+            </div>
+        </div>
+
+        <!-- HALAMAN 3: PROSES PEMBAYARAN (QR / VA) -->
+        <div id="processView" class="view">
+            <div class="header">
+                <button class="back-btn" onclick="showView('checkoutView')">‹ Kembali</button>
+            </div>
+
+            <!-- TAMBAHAN: Hero proses pembayaran -->
+            <div class="pay-hero">
+                <img id="processLogo" class="pay-hero-logo" src="" alt="Logo">
+                <h3 id="processTitle">Instruksi Pembayaran</h3>
+            </div>
+
+            <div class="pay-content">
+                <!-- TAMBAHAN: Timer card -->
+                <div class="pay-timer-card">
+                    <div class="pt-icon">⏳</div>
+                    <div class="pt-text">Selesaikan pembayaran sebelum waktu habis</div>
+                    <div class="pt-time" id="countdown">15:00</div>
+                </div>
+
+                <!-- TAMBAHAN: Amount card -->
+                <div class="pay-amount-card">
+                    <div class="pa-label">Total Tagihan</div>
+                    <div class="pa-amount" id="processTotal">Rp 0</div>
+                    <div class="pa-method" id="processMethodBadge">QRIS</div>
+                </div>
+
+                <!-- Wadah untuk QRIS / E-Wallet -->
+                <div class="pay-card" id="qrContainer" style="display:none;">
+                    <div class="pay-card-title">📱 Scan QR Code</div>
+                    <div class="pay-qr">
+                        <div class="qr-frame">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=IFC-Order-Payment" alt="QR Code">
+                        </div>
+                        <div class="qr-hint">Scan QR Code di atas menggunakan aplikasi e-wallet/m-banking Anda</div>
+                    </div>
+                </div>
+
+                <!-- Wadah untuk Debit / VA -->
+                <div class="pay-card" id="vaContainer" style="display:none;">
+                    <div class="pay-card-title">🏦 Nomor Virtual Account</div>
+                    <div class="pay-va">
+                        <p class="va-label">Nomor Virtual Account (VA)</p>
+                        <div class="va-num" id="vaNumber">8801-2345-6789</div>
+                        <button class="va-copy" onclick="copyVA()">📋 Salin Nomor VA</button>
+                    </div>
+                </div>
+
+                <!-- TAMBAHAN: Lokasi pengambilan -->
+                <div class="pay-card">
+                    <div class="pay-card-title">📍 Lokasi Pengambilan</div>
+                    <div class="pay-pickup-info">
+                        <div class="ppi-icon">🏪</div>
+                        <div class="ppi-text">
+                            <h4 id="payPickupName">Ruko 1 - Stasiun Bogor</h4>
+                            <p id="payPickupAddr">Stasiun Bogor, Bogor, Jawa Barat</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAMBAHAN: Instruksi langkah -->
+                <div class="pay-card">
+                    <div class="pay-card-title">📝 Langkah Pembayaran</div>
+                    <ol class="pay-steps">
+                        <li>Buka aplikasi e-wallet / m-banking Anda (sesuai metode dipilih).</li>
+                        <li>Scan QR Code atau masukkan nomor Virtual Account di atas.</li>
+                        <li>Pastikan total tagihan sesuai dengan yang tertera.</li>
+                        <li>Konfirmasi & masukkan PIN aplikasi Anda untuk menyelesaikan pembayaran.</li>
+                        <li>Setelah berhasil, tekan tombol "Saya Sudah Bayar" di bawah ini.</li>
+                    </ol>
+                </div>
+
+                <!-- TAMBAHAN: Kontak bantuan di halaman proses pembayaran -->
+                <div class="pay-card">
+                    <div class="pay-card-title">💬 Bantuan Pembayaran</div>
+                    <div class="contact-card">
+                        <div class="cc-icon">🟢</div>
+                        <div class="cc-info">
+                            <h4>Kesulitan membayar? Hubungi kami</h4>
+                            <p>WA / Telepon: 0812-3456-7890<br>Jam: 10:00 - 23:00 WIB</p>
+                        </div>
+                        <div class="cc-actions">
+                            <a class="cc-wa-btn" href="https://wa.me/6281234567890?text=Halo%20IFC%2C%20saya%20butuh%20bantuan%20untuk%20pembayaran%20pesanan" target="_blank" rel="noopener">💬 WA</a>
+                            <a class="cc-phone-btn" href="tel:+6281234567890">📞 Telepon</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAMBAHAN: Tombol konfirmasi sticky -->
+            <div class="pay-confirm">
+                <button onclick="checkPaymentStatus()">✓ Saya Sudah Bayar</button>
+            </div>
+        </div>
+
+        <!-- TAMBAHAN: CHATBOT -->
+        <div class="chatbot-toggle" id="chatbotToggle" onclick="toggleChatbot()">
+            💬
+            <span class="chat-notif" id="chatNotif">1</span>
+        </div>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="chatbot-avatar">🐔</div>
+                <div class="chatbot-header-text">
+                    <h3>IFC Assistant</h3>
+                    <p>Online • Siap membantu Anda</p>
+                </div>
+                <button class="chat-close" onclick="toggleChatbot()">✕</button>
+            </div>
+            <div class="chatbot-body" id="chatbotBody"></div>
+            <div class="chat-quick" id="chatQuick">
+                <button onclick="quickAsk('Menu apa saja?')">🍗 Menu</button>
+                <button onclick="quickAsk('Promo apa yang ada?')">🎁 Promo</button>
+                <button onclick="quickAsk('Metode pembayaran?')">💳 Bayar</button>
+                <button onclick="quickAsk('Lokasi ruko?')">📍 Lokasi</button>
+                <button onclick="quickAsk('Jam buka?')">⏰ Jam Buka</button>
+                <button onclick="openWhatsApp()">💬 WA</button>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatInput" placeholder="Ketik pesan..." onkeydown="if(event.key==='Enter')sendChat()">
+                <button onclick="sendChat()">➤</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="toast" class="toast">Pesanan ditambahkan!</div>
+
+    <!-- JAVASCRIPT DI DALAM HTML -->
+    <script>
+        let cart = [];
+        let selectedPayment = "QRIS";
+        // Update default logo dengan link QRIS dari foto yang diberikan
+        let selectedLogo = "https://z-cdn-media.chatglm.cn/files/52d38289-6dab-459c-b61a-3488aac90f73.jpeg?auth_key=1889801165-e5221d074e2c4b6cab3083b0fbaf0c10-0-c90a203fd5dbf52e5dd06156a48bc674";
+        let timerInterval;
+        // TAMBAHAN: lokasi pengambilan default (pickup)
+        let selectedPickupName = "Ruko 1 - Stasiun Bogor";
+        let selectedPickupAddr = "Stasiun Bogor, Bogor, Jawa Barat";
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCartUI();
+            showToast(name + " ditambahkan!");
+        }
+
+        function updateCartUI() {
+            let totalItems = cart.length;
+            let totalPrice = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById("cartItems").innerText = totalItems + " Item dipilih";
+            document.getElementById("cartTotal").innerText = "Rp " + totalPrice.toLocaleString('id-ID');
+            let footer = document.getElementById("cartFooter");
+            if (totalItems > 0) { footer.classList.add("show"); } else { footer.classList.remove("show"); }
+        }
+
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            if (viewId !== 'processView') {
+                clearInterval(timerInterval);
+            }
+        }
+
+        function goToCheckout() {
+            if (cart.length === 0) return;
+            let summaryBox = document.getElementById("orderSummary");
+            let html = "";
+            let total = 0;
+            cart.forEach(item => {
+                html += `<div class="ck-order-item"><span class="ck-oi-name">${item.name}</span><span class="ck-oi-price">Rp ${item.price.toLocaleString('id-ID')}</span></div>`;
+                total += item.price;
+            });
+            html += `<div class="ck-order-total"><span>Total ${cart.length} item</span><span>Rp ${total.toLocaleString('id-ID')}</span></div>`;
+            summaryBox.innerHTML = html;
+            showView('checkoutView');
+        }
+
+        // TAMBAHAN: pilih lokasi pickup
+        function selectPickup(element, name, addr) {
+            let options = document.querySelectorAll(".pickup-option");
+            options.forEach(opt => opt.classList.remove("selected"));
+            element.classList.add("selected");
+            selectedPickupName = name;
+            selectedPickupAddr = addr;
+        }
+
+        // TAMBAHAN: pilih metode pembayaran (versi kartu baru)
+        function selectPaymentV2(element, method, logoUrl) {
+            let options = document.querySelectorAll(".ck-pay");
+            options.forEach(opt => opt.classList.remove("selected"));
+            element.classList.add("selected");
+            selectedPayment = method;
+            selectedLogo = logoUrl;
+        }
+
+        // Fungsi lama tetap dipertahankan agar tidak mengubah kode yang sudah ada
+        function selectPayment(element, method, logoUrl) {
+            let options = document.querySelectorAll(".payment-option");
+            options.forEach(opt => opt.classList.remove("selected"));
+            element.classList.add("selected");
+            selectedPayment = method;
+            selectedLogo = logoUrl;
+        }
+
+        function processPayment() {
+            let total = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById("processTotal").innerText = "Rp " + total.toLocaleString('id-ID');
+            document.getElementById("processLogo").src = selectedLogo;
+            document.getElementById("processTitle").innerText = "Bayar dengan " + selectedPayment;
+            // TAMBAHAN: tampilkan badge metode & lokasi pickup
+            let badge = document.getElementById("processMethodBadge");
+            if (badge) badge.innerText = selectedPayment;
+            let pkName = document.getElementById("payPickupName");
+            let pkAddr = document.getElementById("payPickupAddr");
+            if (pkName) pkName.innerText = selectedPickupName;
+            if (pkAddr) pkAddr.innerText = selectedPickupAddr;
+
+            let qrContainer = document.getElementById("qrContainer");
+            let vaContainer = document.getElementById("vaContainer");
+
+            // Logika tampilan QRIS / E-Wallet / VA
+            if (selectedPayment === "Debit/ATM") {
+                qrContainer.style.display = "none";
+                vaContainer.style.display = "block";
+                // Generate nomor VA random
+                document.getElementById("vaNumber").innerText = '8801' + Math.floor(100000000 + Math.random() * 900000000);
+            } else {
+                qrContainer.style.display = "block";
+                vaContainer.style.display = "none";
+                // Ganti QR Code sesuai total
+                document.querySelector('#qrContainer .qr-frame img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=IFC-Pay-${total}-${selectedPayment}`;
+            }
+
+            showView('processView');
+            startTimer();
+        }
+
+        function startTimer() {
+            let time = 15 * 60; // 15 menit
+            clearInterval(timerInterval);
+            timerInterval = setInterval(function() {
+                let m = Math.floor(time / 60);
+                let s = time % 60;
+                document.getElementById("countdown").innerText = m + ":" + (s < 10 ? "0" + s : s);
+                time--;
+                if (time < 0) {
+                    clearInterval(timerInterval);
+                    alert("Waktu pembayaran habis!");
+                    showView('menuView');
+                }
+            }, 1000);
+        }
+
+        function checkPaymentStatus() {
+            let total = cart.reduce((sum, item) => sum + item.price, 0);
+            clearInterval(timerInterval);
+            alert("✅ Pembayaran Diterima!\n\nMetode: " + selectedPayment + "\nTotal: Rp " + total.toLocaleString('id-ID') + "\nLokasi Pengambilan: " + selectedPickupName + "\nAlamat: " + selectedPickupAddr + "\n\nPesanan Anda sedang diproses. Silakan ambil pesanan di lokasi yang dipilih. Terima kasih telah memesan di IFC!");
+            cart = [];
+            updateCartUI();
+            showView('menuView');
+        }
+
+        function copyVA() {
+            let vaText = document.getElementById("vaNumber").innerText;
+            navigator.clipboard.writeText(vaText);
+            showToast("Nomor VA Disalin!");
+        }
+
+        function showToast(message) {
+            let toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "toast show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2000);
+        }
+
+        /* === TAMBAHAN: PROMO EVENT KEAGAMAAN (Rotasi Banner) === */
+        let promos = [
+            { cls: "ramadhan", badge: "PROMO RAMADHAN", title: "Buka Puasa Bareng IFC 🌙", desc: "Diskon 20% untuk semua paket berbuka puasa, jam 16:00 - 18:00 WIB" },
+            { cls: "idulfitri", badge: "PROMO IDUL FITRI", title: "Lebaran Hemat Bersama IFC 🕌", desc: "Buy 1 Get 1 Burger + gratis es teh manis untuk pesanan keluarga (1-7 Syawal)" },
+            { cls: "iduladha", badge: "PROMO IDUL ADHA", title: "Paket Qurban Spesial 🐑", desc: "Paket Keluarga hanya Rp 50.000 (dari Rp 65.000), berlaku 9-13 Dzulhijjah" },
+            { cls: "maulid", badge: "PROMO MAULID NABI", title: "Rayakan Maulid Nabi ✨", desc: "Gratis 1 French Fries untuk setiap pembelian paket hemat (11-12 Rabiul Awal)" },
+            { cls: "natal", badge: "PROMO NATAL", title: "Natal Penuh Berkah 🎄", desc: "Diskon 15% semua menu + minuman, berlaku 24-26 Desember, ajak keluarga!" }
+        ];
+        let promoIndex = 0;
+        function rotatePromo() {
+            promoIndex = (promoIndex + 1) % promos.length;
+            renderPromo();
+        }
+        function renderPromo() {
+            let p = promos[promoIndex];
+            let banner = document.getElementById("promoBanner");
+            banner.className = "promo-banner " + p.cls;
+            document.getElementById("promoBadge").innerText = p.badge;
+            document.getElementById("promoTitle").innerText = p.title;
+            document.getElementById("promoDesc").innerText = p.desc;
+            let dots = document.getElementById("promoDots").children;
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].className = (i === promoIndex) ? "active" : "";
+            }
+        }
+        // Rotasi otomatis setiap 4 detik
+        let promoInterval = setInterval(function() {
+            promoIndex = (promoIndex + 1) % promos.length;
+            renderPromo();
+        }, 4000);
+
+        /* === TAMBAHAN: CHATBOT IFC ASSISTANT === */
+        let chatStarted = false;
+        function toggleChatbot() {
+            let win = document.getElementById("chatbotWindow");
+            let notif = document.getElementById("chatNotif");
+            win.classList.toggle("show");
+            if (win.classList.contains("show")) {
+                notif.style.display = "none";
+                if (!chatStarted) {
+                    chatStarted = true;
+                    addBotMessage("Halo! 👋 Selamat datang di IFC - Ikhsan Fried Chicken! Saya IFC Assistant, siap bantu kamu memesan. Ada yang bisa saya bantu?");
+                }
+                setTimeout(() => { document.getElementById("chatInput").focus(); }, 100);
+            }
+        }
+        function addBotMessage(text) {
+            let body = document.getElementById("chatbotBody");
+            let div = document.createElement("div");
+            div.className = "chat-msg bot";
+            // TAMBAHAN: dukung HTML (untuk link WA clickable)
+            if (text.indexOf('<') !== -1 && text.indexOf('>') !== -1) {
+                div.innerHTML = text;
+            } else {
+                div.innerText = text;
+            }
+            body.appendChild(div);
+            body.scrollTop = body.scrollHeight;
+        }
+        function addUserMessage(text) {
+            let body = document.getElementById("chatbotBody");
+            let div = document.createElement("div");
+            div.className = "chat-msg user";
+            div.innerText = text;
+            body.appendChild(div);
+            body.scrollTop = body.scrollHeight;
+        }
+        function sendChat() {
+            let input = document.getElementById("chatInput");
+            let text = input.value.trim();
+            if (text === "") return;
+            addUserMessage(text);
+            input.value = "";
+            setTimeout(() => botReply(text), 400);
+        }
+        function quickAsk(text) {
+            addUserMessage(text);
+            setTimeout(() => botReply(text), 400);
+        }
+        // TAMBAHAN: buka langsung chat WhatsApp dari tombol cepat
+        function openWhatsApp() {
+            addUserMessage("💬 Chat via WhatsApp");
+            let waUrl = "https://wa.me/6285232307391?text=Halo%20IFC%2C%20saya%20mau%20bertanya";
+            setTimeout(() => {
+                addBotMessage("Tentu! Klik tombol di bawah untuk chat langsung dengan tim IFC via WhatsApp ya 👇\n<a class='wa-link' href='" + waUrl + "' target='_blank' rel='noopener'>💬 Chat via WhatsApp</a>\n\nAtau telepon kami di 0812-3456-7890 (jam 10:00 - 23:00 WIB).");
+            }, 400);
+        }
+        function botReply(userText) {
+            let t = userText.toLowerCase();
+            let reply = "";
+            if (t.includes("halo") || t.includes("hai") || t.includes("hi") || t.includes("assalam")) {
+                reply = "Waalaikumsalam! Halo juga 😊 Mau lihat menu, promo, atau cara pembayaran? Ketik saja ya!";
+            } else if (t.includes("menu") || t.includes("makanan") || t.includes("paket") || t.includes("ayam") || t.includes("burger")) {
+                reply = "🍗 Menu kami:\n• IFC Paket Hemat - Rp 20.000 (1 Ayam + Nasi + Sambal)\n• IFC Paket 1 - Rp 30.000 (2 Ayam + Nasi + Minum)\n• IFC Paket 2 - Rp 35.000 (Ayam Krispi + Burger + French Fries)\n• IFC Paket 3 - Rp 65.000 (4 Ayam + 4 Nasi)\n• IFC Burger - Rp 15.000\n• IFC French Fries - Rp 12.000\n• Es Teh Manis - Rp 5.000\n• Soft Drink - Rp 8.000\n\nPilih menu lalu tekan tombol '+ Pesan' ya!";
+            } else if (t.includes("promo") || t.includes("diskon") || t.includes("event") || t.includes("keagamaan") || t.includes("ramadhan") || t.includes("lebaran") || t.includes("natal") || t.includes("qurban") || t.includes("idul")) {
+                reply = "🎁 Promo Event Keagamaan IFC:\n🌙 Ramadhan: Diskon 20% paket berbuka puasa (16:00-18:00 WIB)\n🕌 Idul Fitri: Buy 1 Get 1 Burger + gratis es teh (1-7 Syawal)\n🐑 Idul Adha: Paket Keluarga Rp 50.000 (9-13 Dzulhijjah)\n✨ Maulid Nabi: Gratis French Fries tiap paket hemat (11-12 Rabiul Awal)\n🎄 Natal: Diskon 15% semua menu (24-26 Desember)\n\nPromo berlaku sesuai tanggal event ya. Selamat menikmati!";
+            } else if (t.includes("bayar") || t.includes("pembayaran") || t.includes("qris") || t.includes("dana") || t.includes("gopay") || t.includes("debit") || t.includes("atm") || t.includes("va")) {
+                reply = "💳 Metode pembayaran yang tersedia:\n• QRIS (scan dari aplikasi mana saja)\n• DANA\n• GoPay\n• Debit/ATM (Virtual Account)\n\nPilih menu dulu, lalu tekan keranjang di bawah untuk lanjut ke pembayaran. QRIS & e-wallet pakai QR code, Debit/ATM pakai nomor Virtual Account.";
+            } else if (t.includes("jam") || t.includes("buka") || t.includes("tutup") || t.includes("operasional")) {
+                reply = "⏰ Jam operasional IFC:\nSetiap hari: 10:00 - 23:00 WIB\nSelama bulan Ramadhan: buka 10:00 - 23:59 WIB, promo berbuka puasa 16:00-18:00 WIB.\nUntuk pesanan cepat, hubungi kami via WhatsApp ya!";
+            } else if (t.includes("kontak") || t.includes("hubungi") || t.includes("nomor") || t.includes("wa") || t.includes("whatsapp") || t.includes("alamat") || t.includes("ruko") || t.includes("lokasi") || t.includes("ambil") || t.includes("pickup") || t.includes("telepon") || t.includes("hp")) {
+                reply = "📍 Lokasi & Kontak IFC:\n\n🏪 Ruko 1 - Stasiun Bogor\nAlamat: Stasiun Bogor, Bogor, Jawa Barat\n\n🏬 Ruko 2 - Jalan Merdeka No. 36\nAlamat: Jl. Merdeka No. 36, Bogor, Jawa Barat\n\n📞 WhatsApp / Telepon: 0812-3456-7890\n📸 Instagram: @ikhsanfriedchicken\n⏰ Jam: 10:00 - 23:00 WIB\n\nPilih salah satu ruko saat checkout untuk pengambilan pesanan. Klik tombol di bawah untuk chat langsung via WhatsApp 👇\n<a class='wa-link' href='https://wa.me/6281234567890?text=Halo%20IFC%2C%20saya%20mau%20bertanya' target='_blank' rel='noopener'>💬 Chat via WhatsApp</a>";
+            } else if (t.includes("keranjang") || t.includes("pesan") || t.includes("cara pesan") || t.includes("order") || t.includes("cart")) {
+                reply = "🛒 Cara pesan gampang:\n1. Pilih menu, tekan tombol '+ Pesan'\n2. Keranjang di bawah akan muncul, tekan untuk lanjut ke checkout\n3. Pilih metode pembayaran (QRIS/DANA/GoPay/Debit)\n4. Selesaikan pembayaran dalam 15 menit\n5. Selesai! Pesanan langsung diproses 🍗";
+            } else if (t.includes("terima kasih") || t.includes("makasih") || t.includes("thanks")) {
+                reply = "Sama-sama! 😊 Senang bisa membantu. Selamat menikmati ayam krispi IFC ya! Jangan ragu tanya lagi kalau butuh bantuan. 🐔";
+            } else if (t.includes("harga") || t.includes("berapa") || t.includes("biaya")) {
+                reply = "💰 Harga menu IFC:\nPaket Hemat Rp 20.000 | Paket 1 Rp 30.000 | Paket 2 Rp 35.000 | Paket 3 Rp 65.000 | Burger Rp 15.000 | French Fries Rp 12.000 | Es Teh Rp 5.000 | Soft Drink Rp 8.000.\nSaat event keagamaan ada banyak promo, lho! Ketik 'promo' untuk detailnya.";
+            } else {
+                reply = "Maaf saya belum mengerti pertanyaan itu 🙏 Coba tanya soal: menu, promo event keagamaan, metode pembayaran, jam buka, atau cara pesan. Atau pakai tombol cepat di atas kotak chat ya!";
+            }
+            addBotMessage(reply);
+        }
+    </script>
+</body>
+  </html>
